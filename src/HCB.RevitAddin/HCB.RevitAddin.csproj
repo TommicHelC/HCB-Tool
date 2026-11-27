@@ -278,6 +278,10 @@
     <Compile Include="Features\ElbowBranch\Models\ElbowBranchResult.cs" />
     <Compile Include="Features\ElbowBranch\ElbowBranchCommands.cs" />
     <Compile Include="Features\ElbowBranch\ElbowBranchService.cs" />
+    <Compile Include="Features\ScheduleBulkEdit\Models\ScheduleBulkEditModels.cs" />
+    <Compile Include="Features\ScheduleBulkEdit\ScheduleBulkEditCommand.cs" />
+    <Compile Include="Features\ScheduleBulkEdit\ScheduleBulkEditService.cs" />
+    <Compile Include="Features\ScheduleBulkEdit\UI\ScheduleBulkEditWindow.xaml.cs" />
     <Compile Include="Features\SpaceParamLinked\Models\SpaceParamLinkedResult.cs" />
     <Compile Include="Features\SpaceParamLinked\SpaceParamLinkedCommand.cs" />
     <Compile Include="Features\SpaceParamLinked\SpaceParamLinkedService.cs" />
@@ -377,6 +381,7 @@
     <Page Include="Features\TransferViewTemplates\UI\TransferViewTemplatesWindow.xaml" />
     <Page Include="Features\ViewFiltersBulkEdit\UI\ViewFiltersBulkEditWindow.xaml" />
     <Page Include="Features\ViewFiltersLegend\UI\ViewFiltersLegendWindow.xaml" />
+    <Page Include="Features\ScheduleBulkEdit\UI\ScheduleBulkEditWindow.xaml" />
     <Page Include="Features\ScheduleExcel\UI\ScheduleExcelExportWindow.xaml" />
     <Page Include="Features\ScheduleExcel\UI\ScheduleExcelOverlayWindow.xaml" />
     <Page Include="Features\ViewsDuplicate\UI\ViewsDuplicateWindow.xaml" />

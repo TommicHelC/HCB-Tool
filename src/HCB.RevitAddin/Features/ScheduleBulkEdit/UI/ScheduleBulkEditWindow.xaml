@@ -1,0 +1,339 @@
+<Window x:Class="HCB.RevitAddin.Features.ScheduleBulkEdit.UI.ScheduleBulkEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:HCB.RevitAddin.UI.Controls"
+        Title="Zbiorcza edycja zestawień"
+        Width="1120"
+        Height="800"
+        MinWidth="960"
+        MinHeight="680"
+        ResizeMode="CanResizeWithGrip"
+        WindowStartupLocation="CenterScreen"
+        Style="{DynamicResource HcbWindowStyle}">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/HCB.RevitAddin;component/UI/Styles/SharedStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Style="{StaticResource DialogRootStyle}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <controls:DialogHeader Title="Zbiorcza edycja zestawień"
+                               Description="Dodaje, zmienia lub usuwa filtry i ustawia wygląd jednocześnie we wszystkich zaznaczonych zestawieniach." />
+
+        <Grid Grid.Row="1"
+              Margin="{StaticResource Space.Section}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="360"
+                                  MinWidth="260" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Schedules -->
+            <GroupBox Header="Zestawienia">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top"
+                               Margin="0,0,0,4"
+                               Style="{StaticResource SectionLabelStyle}"
+                               Text="Szukaj" />
+                    <TextBox x:Name="SearchTextBox"
+                             DockPanel.Dock="Top"
+                             Margin="{StaticResource Space.Field}"
+                             TextChanged="SearchTextBox_OnTextChanged" />
+                    <CheckBox x:Name="ShowTemplatesCheckBox"
+                              DockPanel.Dock="Top"
+                              Margin="{StaticResource Space.Field}"
+                              Content="Pokaż szablony zestawień"
+                              Click="ShowTemplatesCheckBox_OnClick" />
+                    <controls:SelectionActionsBar DockPanel.Dock="Top"
+                                                  Margin="0,0,0,8"
+                                                  LeftButtonText="Wszystkie widoczne"
+                                                  RightButtonText="Brak"
+                                                  LeftButtonClick="SelectAllButton_OnClick"
+                                                  RightButtonClick="SelectNoneButton_OnClick" />
+                    <Border DockPanel.Dock="Bottom"
+                            Margin="{StaticResource Space.Section}"
+                            Style="{StaticResource InfoPanelStyle}">
+                        <StackPanel>
+                            <TextBlock x:Name="CurrentScheduleNameText"
+                                       Style="{StaticResource FieldLabelStyle}"
+                                       TextWrapping="Wrap"
+                                       Text="Obecne filtry" />
+                            <TextBlock x:Name="CurrentFiltersText"
+                                       Style="{StaticResource HintTextStyle}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                    <ListBox x:Name="ScheduleListBox"
+                             SelectionMode="Single"
+                             SelectionChanged="ScheduleListBox_OnSelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Content="{Binding Name}"
+                                          ToolTip="{Binding Info}"
+                                          IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                          Click="ScheduleCheckBox_OnClick" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </GroupBox>
+
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Filters -->
+                <GroupBox Header="Filtry">
+                    <DockPanel>
+                        <Grid DockPanel.Dock="Bottom"
+                              Margin="{StaticResource Space.Section}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Style="{StaticResource FieldLabelStyle}"
+                                       Text="Akcja" />
+                            <ComboBox x:Name="ActionComboBox"
+                                      Grid.Column="1"
+                                      Margin="{StaticResource Space.Field}"
+                                      SelectionChanged="ActionComboBox_OnSelectionChanged">
+                                <ComboBoxItem Tag="Set"
+                                              Content="Ustaw: zmień wartość filtru o tym polu i warunku (albo dodaj, gdy go nie ma)" />
+                                <ComboBoxItem Tag="Add"
+                                              Content="Dodaj: zawsze nowy filtr" />
+                                <ComboBoxItem Tag="Remove"
+                                              Content="Usuń: filtry tego pola (z wartością: tylko pasujący filtr)" />
+                            </ComboBox>
+
+                            <TextBlock Grid.Row="1"
+                                       Style="{StaticResource FieldLabelStyle}"
+                                       Text="Pole" />
+                            <ComboBox x:Name="FieldComboBox"
+                                      Grid.Row="1"
+                                      Grid.Column="1"
+                                      IsTextSearchEnabled="True"
+                                      TextSearch.TextPath="Name"
+                                      SelectionChanged="FieldComboBox_OnSelectionChanged" />
+                            <CheckBox x:Name="ShowAllFieldsCheckBox"
+                                      Grid.Row="2"
+                                      Grid.Column="1"
+                                      Margin="{StaticResource Space.Hint}"
+                                      Content="Pokaż też parametry, których nie ma w zestawieniach"
+                                      Click="ShowAllFieldsCheckBox_OnClick" />
+
+                            <TextBlock Grid.Row="3"
+                                       Style="{StaticResource FieldLabelStyle}"
+                                       Text="Warunek" />
+                            <ComboBox x:Name="FilterTypeComboBox"
+                                      Grid.Row="3"
+                                      Grid.Column="1"
+                                      Margin="{StaticResource Space.Field}"
+                                      SelectionChanged="FilterTypeComboBox_OnSelectionChanged" />
+
+                            <TextBlock Grid.Row="4"
+                                       Style="{StaticResource FieldLabelStyle}"
+                                       Text="Wartość" />
+                            <ComboBox x:Name="ValueComboBox"
+                                      Grid.Row="4"
+                                      Grid.Column="1"
+                                      IsEditable="True"
+                                      IsTextSearchEnabled="False" />
+                            <TextBlock x:Name="ValueHintText"
+                                       Grid.Row="5"
+                                       Grid.Column="1"
+                                       Margin="{StaticResource Space.Hint}"
+                                       Style="{StaticResource HintTextStyle}"
+                                       TextWrapping="Wrap" />
+
+                            <StackPanel Grid.Row="6"
+                                        Grid.Column="1"
+                                        Margin="{StaticResource Space.Field}"
+                                        Orientation="Horizontal">
+                                <Button Content="Dodaj regułę"
+                                        Click="AddRuleButton_OnClick" />
+                                <Button x:Name="UpdateRuleButton"
+                                        Margin="8,0,0,0"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Content="Zapisz zmiany w regule"
+                                        IsEnabled="False"
+                                        Click="UpdateRuleButton_OnClick" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="7"
+                                        Grid.Column="1">
+                                <CheckBox x:Name="ClearFiltersCheckBox"
+                                          Margin="{StaticResource Space.Field}"
+                                          Content="Najpierw usuń wszystkie istniejące filtry zestawień" />
+                                <CheckBox x:Name="AddHiddenFieldsCheckBox"
+                                          IsChecked="True"
+                                          Content="Gdy zestawienie nie ma pola, dodaj je jako ukryte" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock DockPanel.Dock="Top"
+                                   Margin="0,0,0,4"
+                                   Style="{StaticResource SectionLabelStyle}"
+                                   Text="Reguły (wykonywane po kolei w każdym zestawieniu)" />
+                        <StackPanel DockPanel.Dock="Top"
+                                    Margin="0,0,0,8"
+                                    Orientation="Horizontal">
+                            <Button Style="{StaticResource InlineActionButtonStyle}"
+                                    Content="Wczytaj z podświetlonego zestawienia"
+                                    ToolTip="Zastępuje listę reguł filtrami zestawienia podświetlonego na liście po lewej."
+                                    Click="LoadFiltersButton_OnClick" />
+                            <Button Margin="8,0,0,0"
+                                    Style="{StaticResource InlineActionButtonStyle}"
+                                    Content="W górę"
+                                    Click="MoveUpButton_OnClick" />
+                            <Button Margin="8,0,0,0"
+                                    Style="{StaticResource InlineActionButtonStyle}"
+                                    Content="W dół"
+                                    Click="MoveDownButton_OnClick" />
+                            <Button Margin="8,0,0,0"
+                                    Style="{StaticResource InlineActionButtonStyle}"
+                                    Content="Usuń regułę"
+                                    Click="RemoveRuleButton_OnClick" />
+                            <Button Margin="8,0,0,0"
+                                    Style="{StaticResource InlineActionButtonStyle}"
+                                    Content="Wyczyść"
+                                    Click="ClearRulesButton_OnClick" />
+                        </StackPanel>
+                        <ListBox x:Name="RulesListBox"
+                                 MinHeight="80"
+                                 SelectionMode="Single"
+                                 SelectionChanged="RulesListBox_OnSelectionChanged" />
+                    </DockPanel>
+                </GroupBox>
+
+                <!-- Appearance -->
+                <GroupBox Grid.Row="1"
+                          Margin="{StaticResource Space.Section}"
+                          Header="Wygląd">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="130" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="130" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="4"
+                                   Grid.ColumnSpan="5"
+                                   Margin="{StaticResource Space.Hint}"
+                                   Style="{StaticResource HintTextStyle}"
+                                   TextWrapping="Wrap"
+                                   Text="(bez zmian) zostawia ustawienie każdego zestawienia. Styl linii siatki i obrysu oraz pusty wiersz przed danymi nie są dostępne w Revit API." />
+
+                        <TextBlock Style="{StaticResource FieldLabelStyle}"
+                                   Text="Pokaż tytuł" />
+                        <ComboBox x:Name="ShowTitleComboBox"
+                                  Grid.Column="1"
+                                  Margin="{StaticResource Space.Field}" />
+                        <TextBlock Grid.Column="3"
+                                   Style="{StaticResource FieldLabelStyle}"
+                                   Text="Tekst tytułu" />
+                        <ComboBox x:Name="TitleTextComboBox"
+                                  Grid.Column="4"
+                                  Margin="{StaticResource Space.Field}" />
+
+                        <TextBlock Grid.Row="1"
+                                   Style="{StaticResource FieldLabelStyle}"
+                                   Text="Pokaż nagłówki" />
+                        <ComboBox x:Name="ShowHeadersComboBox"
+                                  Grid.Row="1"
+                                  Grid.Column="1"
+                                  Margin="{StaticResource Space.Field}" />
+                        <TextBlock Grid.Row="1"
+                                   Grid.Column="3"
+                                   Style="{StaticResource FieldLabelStyle}"
+                                   Text="Tekst nagłówków" />
+                        <ComboBox x:Name="HeaderTextComboBox"
+                                  Grid.Row="1"
+                                  Grid.Column="4"
+                                  Margin="{StaticResource Space.Field}" />
+
+                        <TextBlock Grid.Row="2"
+                                   Style="{StaticResource FieldLabelStyle}"
+                                   Text="Linie siatki" />
+                        <ComboBox x:Name="GridLinesComboBox"
+                                  Grid.Row="2"
+                                  Grid.Column="1"
+                                  Margin="{StaticResource Space.Field}" />
+                        <TextBlock Grid.Row="2"
+                                   Grid.Column="3"
+                                   Style="{StaticResource FieldLabelStyle}"
+                                   Text="Tekst treści" />
+                        <ComboBox x:Name="BodyTextComboBox"
+                                  Grid.Row="2"
+                                  Grid.Column="4"
+                                  Margin="{StaticResource Space.Field}" />
+
+                        <TextBlock Grid.Row="3"
+                                   Style="{StaticResource FieldLabelStyle}"
+                                   Text="Pasy wierszy" />
+                        <ComboBox x:Name="StripedRowsComboBox"
+                                  Grid.Row="3"
+                                  Grid.Column="1" />
+                        <TextBlock Grid.Row="3"
+                                   Grid.Column="3"
+                                   Style="{StaticResource FieldLabelStyle}"
+                                   Text="Pasy na arkuszach" />
+                        <ComboBox x:Name="StripedOnSheetsComboBox"
+                                  Grid.Row="3"
+                                  Grid.Column="4" />
+                    </Grid>
+                </GroupBox>
+            </Grid>
+        </Grid>
+
+        <Grid Grid.Row="2"
+              Margin="{StaticResource Space.Section}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Button VerticalAlignment="Bottom"
+                    Style="{StaticResource SecondaryButtonStyle}"
+                    Content="Wczytaj wygląd z podświetlonego"
+                    ToolTip="Ustawia pola sekcji Wygląd na wartości zestawienia podświetlonego na liście po lewej."
+                    Click="LoadAppearanceButton_OnClick" />
+            <controls:DialogFooterBar x:Name="FooterBar"
+                                      Grid.Column="1"
+                                      Margin="12,0,0,0"
+                                      PrimaryButtonText="Zastosuj"
+                                      SecondaryButtonText="Anuluj"
+                                      PrimaryButtonClick="ApplyButton_OnClick"
+                                      SecondaryButtonClick="CancelButton_OnClick" />
+        </Grid>
+    </Grid>
+</Window>

@@ -346,6 +346,12 @@ namespace HCB.RevitAddin
                             typeof(Features.ViewFiltersLegend.ViewFiltersLegendCommand),
                             "Tworzy legendy dla filtrow przypisanych do wybranych widokow i szablonow.",
                             "Co robi: tworzy legende filtrow dla wybranych widokow i szablonow. Jak uzyc: 1. Wybierz widoki albo view templates. 2. Uruchom polecenie. 3. Utworzona zostanie legenda z probkami i opisami filtrow. Zakres: generuje nowy widok legendy."),
+                        new RibbonPushButtonDefinition(
+                            "HcbScheduleBulkEditButton",
+                            "Schedule Edit",
+                            typeof(Features.ScheduleBulkEdit.ScheduleBulkEditCommand),
+                            "Zbiorczo dodaje, zmienia lub usuwa filtry i ustawia wyglad w wielu zestawieniach naraz.",
+                            "Co robi: w zaznaczonych zestawieniach (i szablonach zestawien) dodaje, zastepuje lub usuwa filtry oraz ustawia wyglad: tytul, naglowki, linie siatki, pasy wierszy i typy tekstu. Jak uzyc: 1. Zaznacz zestawienia w Project Browser albo na liscie. 2. Dodaj reguly filtrow (mozna wczytac je z innego zestawienia) i ustaw wyglad. 3. Zastosuj. Zakres: jedna transakcja (jedno Ctrl+Z); brakujace pole moze zostac dodane jako ukryte; zestawienia sterowane szablonem sa pomijane i raportowane."),
                         new RibbonPulldownDefinition(
                             "HcbScheduleExcelPulldown",
                             "Excel",
